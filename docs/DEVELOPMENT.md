@@ -102,27 +102,35 @@ Two things have to line up:
 
 2. The build references assemblies that actually contain IL.
 
-| References | Source | `F12` shows |
+| Project | References | `F12` shows |
 |---|---|---|
-| `Assembly-CSharp.dll` from a local install | game folder | real decompiled bodies |
-| `Krafs.Rimworld.Ref` | NuGet | signatures only, empty stubs |
+| `ShiftChange`, with RimWorld 1.6 installed | `Assembly-CSharp.dll` from the game's `Managed` folder | real decompiled bodies |
+| `ShiftChange`, otherwise | `Krafs.Rimworld.Ref` 1.6, from NuGet | signatures only, empty stubs |
+| `ShiftChange.Tests`, with RimWorld 1.7 installed | the game's own assemblies, from `GameDir` | real decompiled 1.7 bodies |
 
-The project picks between them on **install presence, not build configuration**:
-if a RimWorld install is found, every configuration uses the real DLLs; if not,
-it falls back to Krafs.
+The mod's project targets .NET Framework 4.7.2 and looks for 1.6's `Managed`
+folder. RimWorld 1.7 has none: its assemblies sit elsewhere and are built for
+.NET 10, which a .NET Framework project cannot reference. So on a 1.7 install
+the mod's project builds against Krafs, and `F12` from the mod's code lands on
+1.6 signatures. To read 1.7's code, go to definition from a file under
+`Source/ShiftChange.Tests`.
+
+The mod's project picks its references on **install presence, not build
+configuration**: if a 1.6 install is found, every configuration uses its DLLs;
+if not, it falls back to Krafs.
 
 Overrides:
 
 | Goal | Flag |
 |---|---|
-| Non-standard install location | `RimWorldManaged=/path/to/Managed` (env var or `-p:`) |
+| Non-standard 1.6 install location | `RimWorldManaged=/path/to/Managed` (env var or `-p:`) |
 | Reproduce the CI build exactly | `-p:DisableLocalGameRefs=true` |
 
 CI has no game install, so it always compiles against Krafs, and the release job
-rebuilds before packaging — so the GitHub release zip is always the Krafs build.
-The Workshop dll is not: `publish-workshop.sh` stages a local Release build,
-which carries whichever references the machine resolved — the real DLLs wherever
-an install is present. Same public surface either way.
+rebuilds before packaging, so the GitHub release zip is always the Krafs build.
+The Workshop dll may not be: `publish-workshop.sh` stages a local Release build,
+which carries whichever references the machine resolved, the real DLLs only
+where a 1.6 install is found. Same public surface either way.
 
 ## Hot reload
 
