@@ -48,8 +48,13 @@ dlls, leaves them in place and runs the tests; with a .NET 10 SDK, by hand:
 
 ```bash
 dotnet build Source/ShiftChange/ShiftChange.csproj -c Release
-dotnet build Source/ShiftChange.Tests/ShiftChange.Tests.csproj -c Release -p:DevToolsDll=<path>/DevTools.dll
+dotnet build Source/ShiftChange.Tests/ShiftChange.Tests.csproj -c Release
 ```
+
+The tests' project finds DevTools in the game's `Mods/` folder, as
+`run-harness.sh` does; for one anywhere else, pass
+`-p:DevToolsDll=<path>/DevTools.dll`. An editor loads the project either way,
+since its design-time builds skip the reference checks.
 
 Dev-only code in the mod's project is guarded **whole-file, never inline**, by
 `SCENES` or `DEBUG`, so a Debug build and the build that ships differ in which
