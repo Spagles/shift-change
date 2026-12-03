@@ -87,7 +87,7 @@ namespace ShiftChange
             {
                 SessionGuard.Ensure();
                 CompShiftStand stand = CompShiftStand.OnShiftStandFor(pawn);
-                if (stand == null)
+                if (stand?.parent == null || !stand.parent.Spawned)
                 {
                     return;
                 }
